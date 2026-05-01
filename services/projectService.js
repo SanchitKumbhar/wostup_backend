@@ -1,6 +1,6 @@
 const { Project, Workspace, WorkspaceMember } = require("../models/index");
 
-async function createProjectService(workspaceId, name, userId, status, description, progress = 0) {
+async function createProjectService(workspaceId, name, userId, status, description, progress = 0, dueDate) {
     const isMember = await WorkspaceMember.findOne({
         workspaceId,
         userId
@@ -18,7 +18,12 @@ async function createProjectService(workspaceId, name, userId, status, descripti
         return 409;
     }
 
-    await Project.create({workspaceId, name, ownerUserId: userId, createdBy: userId, status, description, progress});
+    const parsedDueDate = new Date(dueDate);
+    if (Number.isNaN(parsedDueDate.getTime())) {
+        return 400;
+    }
+
+    await Project.create({workspaceId, name, ownerUserId: userId, createdBy: userId, status, description, progress, dueDate: parsedDueDate});
 
     return 200;
 }
@@ -32,6 +37,14 @@ async function updateProjectService(projectId, userId, body) {
 
     if (project.createdBy.toString() !== userId.toString()) {
         return 403;
+    }
+
+    if (body.dueDate !== undefined) {
+        const parsedDueDate = new Date(body.dueDate);
+        if (Number.isNaN(parsedDueDate.getTime())) {
+            return 400;
+        }
+        body.dueDate = parsedDueDate;
     }
 
     await Project.updateOne(

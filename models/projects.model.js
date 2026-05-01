@@ -9,6 +9,7 @@ const projectSchema = new mongoose.Schema(
     status: { type: String, enum: ["active", "completed", "on-hold"], required: true },
     description: { type: String, required: true, maxlength: 2000 },
     progress: { type: Number, required: true, min: 0, max: 100 },
+    dueDate: { type: Date, required: true },
     deletedAt: { type: Date, default: null },
   },
   {
@@ -19,5 +20,6 @@ const projectSchema = new mongoose.Schema(
 
 projectSchema.index({ workspaceId: 1, status: 1, updatedAt: -1 });
 projectSchema.index({ workspaceId: 1, ownerUserId: 1 });
+projectSchema.index({ workspaceId: 1, dueDate: 1 });
 
 module.exports = mongoose.models.Project || mongoose.model("Project", projectSchema);

@@ -30,7 +30,7 @@ async function createTeamMemberService(workspaceId, email, memberName, role, ski
     // 2. Add member to workspace
     await WorkspaceMember.updateOne(
         { workspaceId, userId: user._id },
-        { 
+        {
             $set: { role: role || "member" },
             $setOnInsert: { joinedAt: new Date() }
         },
@@ -48,4 +48,12 @@ async function createTeamMemberService(workspaceId, email, memberName, role, ski
     };
 };
 
-module.exports={createTeamMemberService}
+async function viewBoardService(req,workspaceId) {
+    const totalMembers = await WorkspaceMember.countDocuments({ workspaceId });
+    const count = await req.app.locals.pubClient.sCard("online_users");
+    const offlineCount=totalMembers-count;
+
+    return {totalMembers,count,offlineCount};
+}
+
+module.exports = { createTeamMemberService, viewBoardService };  

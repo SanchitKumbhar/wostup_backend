@@ -8,13 +8,15 @@ const createTaskController = async_handler(async (req, res) => {
     }
 
 
-    const { workspaceId, titile, description, status, assigneeUserId, projectId, milestoneId, dueDate } = req.body;
+    const { workspaceId, title, titile, description, status, actualProgress, assigneeUserId, projectId, milestoneId, dueDate } = req.body;
+    const resolvedTitle = title || titile;
 
     const { statuscode, data } = await TaskServices.createTaskService(
         workspaceId,
-        titile,
+        resolvedTitle,
         description,
         status,
+        actualProgress,
         assigneeUserId,
         projectId,
         milestoneId,
@@ -130,12 +132,26 @@ const deleteTaskController = async_handler(async (req, res) => {
 
 });
 
+
+
+// filter api for task:
+const filterTaskController = async_handler(async (req, res) => {
+    const { status, userid } = req.params;
+    if (!status || !userid) {
+        return res.status(400).json({ message: "status or user id not provided" });
+    }
+
+    const { statuscode, data } = await TaskServices.taskFilterService(status, userid);
+    return res.status(statuscode || 200).json({ data: data });
+})
+
 module.exports = {
     createTaskController,
     updateTaskController,
     getTaskByIdController,
     getAllTaskController,
-    deleteTaskController
+    deleteTaskController,
+    filterTaskController
 };
 
 

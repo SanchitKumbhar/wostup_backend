@@ -7,7 +7,13 @@ const createProjectController = async_handler(async (req, res) => {
             message: "body not provided"
         });
     }
-    const { workspaceId, name, status, description, progress } = req.body;
+    const { workspaceId, name, status, description, progress, dueDate } = req.body;
+
+    if (!dueDate || Number.isNaN(new Date(dueDate).getTime())) {
+        return res.status(400).json({
+            message: "valid dueDate not provided"
+        });
+    }
 
 
     const statuscode = await projectServices.createProjectService(
@@ -16,7 +22,8 @@ const createProjectController = async_handler(async (req, res) => {
         req.auth.userId,
         status,
         description,
-        progress
+        progress,
+        dueDate
     );
 
     if (statuscode == 200) {
@@ -129,11 +136,11 @@ const getProjectController = async_handler(async (req, res) => {
 const getProjectByIdController = async_handler(async (req, res) => {
     if (!req.params.projectId) {
         return res.status(400).json({
-            "message": "workspace id not provided"
+            "message": "project id not provided"
         });
     }
-    const data = await projectServices.getAllProjectService(req.params.projectId);
-    if (!data) {
+    const data = await projectServices.getProjectServiceById(req.params.projectId);
+    if (!data || data === 404) {
         return res.status(404).json({
             "message": "Project not found"
         })

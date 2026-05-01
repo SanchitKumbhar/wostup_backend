@@ -1,5 +1,5 @@
 const async_handler = require("express-async-handler");
-const { createTeamMemberService } = require("../../services/teamMemberService");
+const TeamMemberService = require("../../services/teamMemberService");
 
 const createTeamMember = async_handler(async (req, res) => {
     const { workspaceId, email, memberName, role, skills } = req.body;
@@ -8,7 +8,7 @@ const createTeamMember = async_handler(async (req, res) => {
         return res.status(400).json({ message: "workspaceId and email are required" });
     }
 
-    const { status, member } = await createTeamMemberService(workspaceId, email, memberName, role, skills);
+    const { status, member } = await TeamMemberService.createTeamMemberService(workspaceId, email, memberName, role, skills);
     if (status != 200) {
         return res.status(400).json({ message: "team member not created" });
     }
@@ -16,4 +16,13 @@ const createTeamMember = async_handler(async (req, res) => {
     res.status(201).json({ message: "team member created", member });
 });
 
-module.exports = { createTeamMember };
+const viewBoard=async_handler(async(req,res)=>{
+    if(!req.params.workspaceId){
+        return res.status(400).json({message:"wrokspaceid not provided"});
+    }
+    const result=await TeamMemberService.viewBoardService(req,req.params.workspaceId);
+
+    return res.status(200).json({data:result});
+})
+
+module.exports = { createTeamMember ,viewBoard};

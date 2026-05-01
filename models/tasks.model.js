@@ -19,6 +19,7 @@ const taskSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true, minlength: 1, maxlength: 240 },
     description: { type: String, required: true, maxlength: 4000 },
     status: { type: String, enum: ["todo", "in-progress", "done"], required: true },
+    actualProgress: { type: Number, min: 0, max: 100, default: 0 },
     assigneeUserId: { type: mongoose.Schema.Types.ObjectId, required: true },
     createdBy: { type: mongoose.Schema.Types.ObjectId, required: true },
     projectId: { type: mongoose.Schema.Types.ObjectId, required: true },
